@@ -231,11 +231,11 @@ export default function Home() {
         <picture>
           <source
             media="(min-width: 768px)"
-            srcSet="/img/membros/equipebjj2.jpeg"
+            srcSet="/img/membros/equipebjj2-1920.jpg"
           />
 
           <img
-            src="/img/membros/equipebjj.jpeg"
+            src="/img/membros/equipebjj-1920.jpg"
             alt=""
             aria-hidden="true"
             fetchPriority="high"

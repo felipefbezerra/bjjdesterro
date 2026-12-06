@@ -245,7 +245,7 @@ export default function Agenda() {
             <figure>
               <div className="rounded-2xl overflow-hidden bg-zinc-900">
                 <img
-                  src="/img/membros/equipebjj.jpeg"
+                  src="/img/membros/equipebjj-1920.jpg"
                   alt="Treino do Projeto Jiu-Jitsu Desterro"
                   loading="lazy"
                   decoding="async"
