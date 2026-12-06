@@ -93,7 +93,7 @@ export default function Navbar() {
             </p>
 
             <p className="text-[10px] text-red-500 font-bold uppercase tracking-[3px] leading-none mt-1">
-              Desterro · Paraíba
+              Desterro
             </p>
           </div>
         </Link>
