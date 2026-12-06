@@ -22,6 +22,8 @@ import Transparencia from './pages/Transparencia'
 import NoticiaMocao from './pages/NoticiaMocao'
 import NoticiaCopaSertao from './pages/NoticiaCopaSertao'
 import NoticiaGraduacao2026 from './pages/NoticiaGraduacao2026'
+import MiniCopa from './pages/MiniCopa'
+import MiniCopaEquipe from './pages/MiniCopaEquipe'
 import NotFound from './pages/NotFound'
 import Doacoes from './pages/Doacoes'
 
@@ -86,6 +88,16 @@ export default function App() {
           <Route
             path="/noticias/graduacao-jiu-jitsu-desterro-2026"
             element={<NoticiaGraduacao2026 />}
+          />
+
+          <Route
+            path="/mini-copa-2027"
+            element={<MiniCopa />}
+          />
+
+          <Route
+            path="/mini-copa-2027/equipe"
+            element={<MiniCopaEquipe />}
           />
 
           <Route

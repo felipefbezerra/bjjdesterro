@@ -1,0 +1,282 @@
+/**
+ * Recebe os cadastros de equipes e as inscrições de atletas da
+ * Mini Copa 2027 enviados pelo site e grava tudo na planilha.
+ *
+ * COMO INSTALAR (uma vez só):
+ *
+ * 1. Crie uma planilha no Google Sheets (ex.: "Mini Copa 2027")
+ *    com a conta da organização.
+ * 2. Na planilha: Extensões → Apps Script. Apague o conteúdo que aparecer
+ *    e cole este arquivo inteiro. Salve.
+ * 3. Clique em Implantar → Nova implantação → tipo "App da Web":
+ *      - Executar como: Eu (a conta da organização)
+ *      - Quem pode acessar: Qualquer pessoa
+ *    Autorize o acesso quando o Google pedir.
+ * 4. Copie a "URL do app da Web" (termina em /exec).
+ * 5. No Vercel: Settings → Environment Variables, crie
+ *      VITE_INSCRICAO_URL = (a URL copiada)
+ *    e faça um novo deploy. Para testar no computador, crie o arquivo
+ *    .env.local na raiz do projeto com a mesma linha.
+ *
+ * COMO FUNCIONA:
+ *
+ * - Aba "Equipes": cada professor cadastra a equipe em
+ *   /mini-copa-2027/equipe. O cadastro entra com Status "Pendente".
+ *   Confira os dados e mude o Status para "Aprovada" (lista na própria
+ *   célula). Só equipes aprovadas aparecem no formulário dos atletas.
+ *   "Recusada" tira a equipe da lista.
+ * - Aba "Inscrições": cada atleta vira uma linha, ligada ao código da
+ *   equipe. Nome da equipe, professor e cidade vêm da aba "Equipes".
+ *
+ * As abas e os cabeçalhos são criados no primeiro envio.
+ * Ao alterar este script, publique de novo em
+ * Implantar → Gerenciar implantações → editar → Nova versão
+ * (assim a URL continua a mesma).
+ */
+
+const STATUS = {
+  pendente: 'Pendente',
+  aprovada: 'Aprovada',
+  recusada: 'Recusada',
+}
+
+const EQUIPES = {
+  aba: 'Equipes',
+  colunas: [
+    ['codigo', 'Código'],
+    ['recebidoEm', 'Recebido em'],
+    ['status', 'Status'],
+    ['equipe', 'Equipe'],
+    ['cidade', 'Cidade / UF'],
+    ['professor', 'Professor'],
+    ['professorGraduacao', 'Graduação'],
+    ['professorWhatsapp', 'WhatsApp'],
+    ['professorEmail', 'E-mail'],
+    ['aceitaDados', 'Aceita uso dos dados'],
+  ],
+  obrigatorios: [
+    'equipe',
+    'cidade',
+    'professor',
+    'professorGraduacao',
+    'professorWhatsapp',
+  ],
+}
+
+const INSCRICOES = {
+  aba: 'Inscrições',
+  colunas: [
+    ['protocolo', 'Protocolo'],
+    ['recebidoEm', 'Recebido em'],
+    ['categoria', 'Categoria'],
+    ['atletaNome', 'Atleta'],
+    ['atletaNascimento', 'Nascimento'],
+    ['atletaIdade', 'Idade no ano do evento'],
+    ['atletaSexo', 'Sexo'],
+    ['atletaFaixa', 'Faixa'],
+    ['atletaPeso', 'Peso (kg)'],
+    ['equipeCodigo', 'Código da equipe'],
+    ['equipe', 'Equipe'],
+    ['professor', 'Professor'],
+    ['cidade', 'Cidade / UF'],
+    ['responsavelNome', 'Responsável'],
+    ['responsavelParentesco', 'Parentesco'],
+    ['responsavelWhatsapp', 'WhatsApp'],
+    ['responsavelEmail', 'E-mail'],
+    ['autorizaParticipacao', 'Autoriza participação'],
+    ['aceitaDados', 'Aceita uso dos dados'],
+    ['autorizaImagem', 'Autoriza imagem'],
+    ['pagamento', 'Pagamento'],
+  ],
+  obrigatorios: [
+    'equipeCodigo',
+    'atletaNome',
+    'atletaNascimento',
+    'atletaSexo',
+    'atletaFaixa',
+    'atletaPeso',
+    'responsavelNome',
+    'responsavelParentesco',
+    'responsavelWhatsapp',
+  ],
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock()
+
+  try {
+    const dados = JSON.parse(e.postData.contents)
+
+    // Armadilha para robôs: o campo "site" só é preenchido por spam.
+    if (dados.site) {
+      return responder({ ok: true, protocolo: 'MC27-0000', codigo: 'EQ-000' })
+    }
+
+    lock.waitLock(10000)
+
+    return responder(
+      dados.tipo === 'equipe' ? cadastrarEquipe(dados) : inscreverAtleta(dados),
+    )
+  } catch (erro) {
+    return responder({ ok: false, erro: 'Erro ao registrar. Tente novamente.' })
+  } finally {
+    lock.releaseLock()
+  }
+}
+
+// ?acao=equipes devolve as equipes aprovadas (sem contatos).
+// Sem parâmetro, abrir a URL /exec no navegador mostra {"ok":true}.
+function doGet(e) {
+  if (e && e.parameter && e.parameter.acao === 'equipes') {
+    const equipes = lerEquipes()
+      .filter((item) => item.status === STATUS.aprovada)
+      .map((item) => ({
+        codigo: item.codigo,
+        equipe: item.equipe,
+        cidade: item.cidade,
+        professor: item.professor,
+      }))
+      .sort((a, b) => a.equipe.localeCompare(b.equipe, 'pt-BR'))
+
+    return responder({ ok: true, equipes: equipes })
+  }
+
+  return responder({ ok: true })
+}
+
+function cadastrarEquipe(dados) {
+  if (faltaAlgum(dados, EQUIPES.obrigatorios) || !dados.aceitaDados) {
+    return { ok: false, erro: 'Preencha todos os campos obrigatórios.' }
+  }
+
+  const chave = normalizar(dados.equipe) + '|' + normalizar(dados.cidade)
+  const existente = lerEquipes().find(
+    (item) =>
+      item.status !== STATUS.recusada &&
+      normalizar(item.equipe) + '|' + normalizar(item.cidade) === chave,
+  )
+
+  if (existente) {
+    return {
+      ok: false,
+      erro:
+        'Esta equipe já está cadastrada (código ' + existente.codigo + '). ' +
+        'Se precisar alterar algum dado, fale com a organização.',
+    }
+  }
+
+  const aba = obterAba(EQUIPES)
+  const codigo = 'EQ-' + String(aba.getLastRow()).padStart(3, '0')
+
+  gravar(aba, EQUIPES, Object.assign({}, dados, {
+    codigo: codigo,
+    recebidoEm: new Date(),
+    status: STATUS.pendente,
+    aceitaDados: 'Sim',
+  }))
+
+  return { ok: true, codigo: codigo }
+}
+
+function inscreverAtleta(dados) {
+  if (
+    faltaAlgum(dados, INSCRICOES.obrigatorios) ||
+    !dados.autorizaParticipacao ||
+    !dados.aceitaDados
+  ) {
+    return { ok: false, erro: 'Preencha todos os campos obrigatórios.' }
+  }
+
+  const equipe = lerEquipes().find((item) => item.codigo === dados.equipeCodigo)
+
+  if (!equipe || equipe.status !== STATUS.aprovada) {
+    return {
+      ok: false,
+      erro: 'A equipe escolhida não está aprovada. Recarregue a página e escolha de novo.',
+    }
+  }
+
+  const aba = obterAba(INSCRICOES)
+  const protocolo = 'MC27-' + String(aba.getLastRow()).padStart(4, '0')
+
+  gravar(aba, INSCRICOES, Object.assign({}, dados, {
+    protocolo: protocolo,
+    recebidoEm: new Date(),
+    // Dados da equipe vêm da planilha, não do formulário.
+    equipe: equipe.equipe,
+    professor: equipe.professor,
+    cidade: equipe.cidade,
+    autorizaParticipacao: 'Sim',
+    aceitaDados: 'Sim',
+    autorizaImagem: dados.autorizaImagem ? 'Sim' : 'Não',
+    pagamento: '',
+  }))
+
+  return { ok: true, protocolo: protocolo }
+}
+
+function lerEquipes() {
+  const aba = obterAba(EQUIPES)
+  const linhas = aba.getDataRange().getValues().slice(1)
+
+  return linhas.map((linha) => {
+    const item = {}
+    EQUIPES.colunas.forEach(([chave], indice) => {
+      item[chave] = String(linha[indice]).trim()
+    })
+    return item
+  })
+}
+
+function obterAba(config) {
+  const planilha = SpreadsheetApp.getActiveSpreadsheet()
+  let aba = planilha.getSheetByName(config.aba)
+
+  if (!aba) {
+    aba = planilha.insertSheet(config.aba)
+    aba.appendRow(config.colunas.map(([, titulo]) => titulo))
+    aba.setFrozenRows(1)
+    aba.getRange(1, 1, 1, config.colunas.length).setFontWeight('bold')
+
+    // Lista suspensa de Status na aba de equipes
+    const colunaStatus = config.colunas.findIndex(([chave]) => chave === 'status')
+    if (colunaStatus >= 0) {
+      const regra = SpreadsheetApp.newDataValidation()
+        .requireValueInList(Object.values(STATUS), true)
+        .build()
+      aba.getRange(2, colunaStatus + 1, aba.getMaxRows() - 1, 1).setDataValidation(regra)
+    }
+  }
+
+  return aba
+}
+
+// O apóstrofo impede o Sheets de transformar textos em números/datas.
+function gravar(aba, config, registro) {
+  aba.appendRow(
+    config.colunas.map(([chave]) => {
+      const valor = registro[chave]
+      if (valor instanceof Date) return valor
+      if (chave === 'status') return valor
+      return valor === undefined || valor === null ? '' : "'" + String(valor).slice(0, 200)
+    }),
+  )
+}
+
+function faltaAlgum(dados, campos) {
+  return campos.some((campo) => !String(dados[campo] || '').trim())
+}
+
+function normalizar(texto) {
+  return String(texto || '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]/gi, '')
+    .toLowerCase()
+}
+
+function responder(objeto) {
+  return ContentService
+    .createTextOutput(JSON.stringify(objeto))
+    .setMimeType(ContentService.MimeType.JSON)
+}
