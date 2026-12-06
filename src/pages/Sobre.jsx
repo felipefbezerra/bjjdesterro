@@ -10,36 +10,73 @@ import {
 import PageHero from '../components/PageHero'
 import SEO from '../components/SEO'
 
+/* Cores das faixas (a ponteira das faixas coloridas é preta) */
+const faixas = {
+  azul: { nome: 'Faixa azul', cor: 'bg-blue-700' },
+  roxa: { nome: 'Faixa roxa', cor: 'bg-purple-800' },
+}
+
+/* Sem foto ainda: deixe img vazio e o cartão mostra a logo do projeto */
 const graduados = [
   {
     nome: 'Jerffeson Ramon',
-    cargo: 'Adulto · Faixa Roxa',
+    categoria: 'Adulto',
+    faixa: 'roxa',
     img: '/img/membros/jerffeson.jpeg',
   },
   {
     nome: 'Thaissa Vitória',
-    cargo: 'Adulto · Faixa Azul',
+    categoria: 'Adulto',
+    faixa: 'roxa',
     img: '/img/membros/thaissavitoria.jpeg',
   },
   {
     nome: 'Arquires Ryan',
-    cargo: 'Juvenil · Faixa Azul',
+    categoria: 'Juvenil',
+    faixa: 'roxa',
     img: '/img/membros/arquires.jpeg',
   },
   {
-    nome: 'Laís Oliveira',
-    cargo: 'Adulto · Faixa Azul',
-    img: '/img/membros/laisoliveira.jpeg',
-  },
-  {
     nome: 'Inácio Teles',
-    cargo: 'Adulto · Faixa Azul',
+    categoria: 'Adulto',
+    faixa: 'roxa',
     img: '/img/membros/inacioteles.jpeg',
   },
   {
+    nome: 'Laís Oliveira',
+    categoria: 'Adulto',
+    faixa: 'azul',
+    img: '/img/membros/laisoliveira.jpeg',
+  },
+  {
     nome: 'Iasmin Silva',
-    cargo: 'Adulto · Faixa Azul',
+    categoria: 'Adulto',
+    faixa: 'azul',
     img: '/img/membros/iasminsilva.jpeg',
+  },
+  {
+    nome: 'Luiz Carlos',
+    categoria: 'Adulto',
+    faixa: 'azul',
+    img: '',
+  },
+  {
+    nome: 'Ediglei Laurindo',
+    categoria: 'Adulto',
+    faixa: 'azul',
+    img: '',
+  },
+  {
+    nome: 'Sauro Belarmino',
+    categoria: 'Adulto',
+    faixa: 'azul',
+    img: '',
+  },
+  {
+    nome: 'Elizabete Souza',
+    categoria: 'Adulto',
+    faixa: 'azul',
+    img: '',
   },
 ]
 
@@ -371,35 +408,74 @@ export default function Sobre() {
               </p>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6">
-              {graduados.map((aluno) => (
-                <article
-                  key={aluno.nome}
-                  className="group"
-                >
-                  <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-zinc-900">
-                    <img
-                      src={aluno.img}
-                      alt={aluno.nome}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 md:gap-4">
+              {graduados.map((aluno) => {
+                const faixa = faixas[aluno.faixa]
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent" />
+                return (
+                  <article
+                    key={aluno.nome}
+                    className="group rounded-xl overflow-hidden bg-zinc-900"
+                  >
+                    <div className="relative aspect-[4/5] overflow-hidden">
+                      {aluno.img ? (
+                        <img
+                          src={aluno.img}
+                          alt={aluno.nome}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center bg-black">
+                          <img
+                            src="/img/bjjlogo.png"
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            className="w-1/2 opacity-80"
+                          />
+                        </div>
+                      )}
 
-                    <div className="absolute inset-x-0 bottom-0 p-4">
-                      <h3 className="font-display text-xl md:text-2xl text-white tracking-wide leading-none">
-                        {aluno.nome}
-                      </h3>
+                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent" />
 
-                      <p className="text-red-300 text-[10px] md:text-xs font-bold uppercase tracking-wider mt-2">
-                        {aluno.cargo}
-                      </p>
+                      <div className="absolute inset-x-0 bottom-0 p-3">
+                        <h3 className="font-display text-lg md:text-xl text-white tracking-wide leading-none">
+                          {aluno.nome}
+                        </h3>
+
+                        {aluno.categoria && (
+                          <p className="text-zinc-300 text-[10px] md:text-xs font-bold uppercase tracking-wider mt-2">
+                            {aluno.categoria}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                </article>
-              ))}
+
+                    {/* Faixa na cor da graduação, com a ponteira preta */}
+                    <div
+                      className={`flex h-6 ${faixa.cor}`}
+                      role="img"
+                      aria-label={faixa.nome}
+                    >
+                      <span className="flex-1 flex items-center px-3 text-white text-[10px] font-bold uppercase tracking-widest">
+                        {faixa.nome}
+                      </span>
+
+                      <span
+                        className="w-1/4 bg-black"
+                        aria-hidden="true"
+                      />
+
+                      <span
+                        className="w-5"
+                        aria-hidden="true"
+                      />
+                    </div>
+                  </article>
+                )
+              })}
             </div>
           </div>
         </section>

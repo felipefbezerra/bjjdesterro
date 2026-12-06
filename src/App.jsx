@@ -21,6 +21,7 @@ import Resultados from './pages/Resultados'
 import Transparencia from './pages/Transparencia'
 import NoticiaMocao from './pages/NoticiaMocao'
 import NoticiaCopaSertao from './pages/NoticiaCopaSertao'
+import NoticiaGraduacao2026 from './pages/NoticiaGraduacao2026'
 import NotFound from './pages/NotFound'
 import Doacoes from './pages/Doacoes'
 
@@ -80,6 +81,11 @@ export default function App() {
           <Route
             path="/noticias/copa-sertao-jiu-jitsu-patos-2026"
             element={<NoticiaCopaSertao />}
+          />
+
+          <Route
+            path="/noticias/graduacao-jiu-jitsu-desterro-2026"
+            element={<NoticiaGraduacao2026 />}
           />
 
           <Route

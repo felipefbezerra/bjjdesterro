@@ -67,7 +67,7 @@ const medalhistas = [
     atletas: [
       'Arthur Vinicius',
       'Jerffeson Ramon',
-      'Vitor',
+      'Victor',
     ],
   },
   {
@@ -103,8 +103,8 @@ const fotos = [
   },
   {
     src: '/img/campeonatos/vitorpodio2.jpg',
-    alt: 'Vitor no pódio da Copa Sertão de Jiu-Jitsu, em Patos',
-    legenda: 'Vitor · prata',
+    alt: 'Victor no pódio da Copa Sertão de Jiu-Jitsu, em Patos',
+    legenda: 'Victor · prata',
   },
   {
     src: '/img/campeonatos/jerffesonramon2.jpg',

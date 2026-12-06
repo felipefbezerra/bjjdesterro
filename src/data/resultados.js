@@ -1,5 +1,17 @@
 export const resultados = [
   {
+    id: 'graduacao-2026',
+    ano: '2026',
+    tipo: 'Graduação',
+    titulo: 'Cerca de 50 alunos graduados',
+    resumo:
+      'Em 5 de dezembro, a cerimônia de graduação do projeto reuniu cerca de 200 pessoas em Desterro e marcou a entrega da faixa preta ao professor Ademar.',
+    local: 'Desterro · PB',
+    imagem: '/img/graduacoes/grad2026-graduados-kids-adultos.jpeg',
+    link: '/noticias/graduacao-jiu-jitsu-desterro-2026',
+  },
+
+  {
     id: 'copa-sertao-2026',
     ano: '2026',
     tipo: 'Competição',
