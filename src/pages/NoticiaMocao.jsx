@@ -14,7 +14,9 @@ const articleSchema = {
   headline:
     'Projeto Jiu-Jitsu Desterro recebe Moção de Apoio da Câmara Municipal',
   datePublished: '2026-06-13',
-  dateModified: '2026-09-01',
+  dateModified: '2026-12-06',
+  image:
+    'https://jiujitsudesterro.vercel.app/img/midia/mocaodeapoio2026.jpeg',
   author: {
     '@type': 'Organization',
     name: 'Projeto Jiu-Jitsu Desterro',
@@ -41,6 +43,7 @@ export default function NoticiaMocao() {
         title="Projeto Jiu-Jitsu Desterro recebe Moção de Apoio da Câmara"
         description="Projeto Jiu-Jitsu — Disciplina e Educação para a Vida recebeu Moção de Apoio da Câmara Municipal de Desterro em junho de 2026."
         path="/noticias/mocao-de-apoio-camara-desterro-2026"
+        image="/img/midia/mocaodeapoio2026.jpeg"
         type="article"
         schema={articleSchema}
       />
@@ -94,6 +97,24 @@ export default function NoticiaMocao() {
             de Desterro durante sessão realizada em 13 de junho
             de 2026.
           </p>
+
+          <figure className="mb-10">
+            <div className="overflow-hidden rounded-xl bg-zinc-900 aspect-[4/3]">
+              <img
+                src="/img/midia/mocaodeapoio2026.jpeg"
+                alt="Integrantes do projeto e da Câmara Municipal no plenário da Câmara de Desterro, com o documento da Moção de Apoio"
+                width="1600"
+                height="1200"
+                decoding="async"
+                className="w-full h-full object-cover"
+              />
+            </div>
+
+            <figcaption className="text-xs text-zinc-500 leading-relaxed mt-3">
+              Integrantes do projeto e da Câmara Municipal no
+              plenário da Câmara de Desterro.
+            </figcaption>
+          </figure>
 
           <div className="space-y-6 text-zinc-600 leading-relaxed">
             <p>

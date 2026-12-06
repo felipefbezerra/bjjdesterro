@@ -8,8 +8,18 @@ import {
 } from 'lucide-react'
 
 import PageHero from '../components/PageHero'
+import ResultadoImagem from '../components/ResultadoImagem'
 import SEO from '../components/SEO'
-import { resultados } from '../data/resultados'
+import {
+  noticias,
+  partesDaData,
+  resultados,
+} from '../data/resultados'
+
+/* O destaque é sempre a notícia mais recente; o resto vai para a lista */
+const destaque = noticias[0]
+const dataDestaque = partesDaData(destaque.data)
+const demais = resultados.filter((item) => item.id !== destaque.id)
 
 const collectionSchema = {
   '@context': 'https://schema.org',
@@ -41,10 +51,6 @@ export default function Resultados() {
         <section className="bg-white py-20 md:py-24 px-6">
           <div className="max-w-7xl mx-auto">
             <div className="max-w-2xl mb-10">
-              <p className="text-accent font-bold uppercase tracking-[4px] text-xs mb-3">
-                Reconhecimento
-              </p>
-
               <h2 className="font-display text-5xl md:text-6xl text-black tracking-wide">
                 Destaque recente
               </h2>
@@ -52,20 +58,28 @@ export default function Resultados() {
 
             <article className="grid grid-cols-1 lg:grid-cols-[0.7fr_1.3fr] border-y border-zinc-200">
               <div className="py-8 lg:pr-10 lg:border-r border-zinc-200">
-                <p className="font-display text-6xl md:text-7xl text-zinc-200">
-                  13
-                </p>
+                {dataDestaque ? (
+                  <>
+                    <p className="font-display text-6xl md:text-7xl text-zinc-200">
+                      {dataDestaque.dia}
+                    </p>
 
-                <p className="font-display text-3xl text-black tracking-wide">
-                  JUN · 2026
-                </p>
+                    <p className="font-display text-3xl text-black tracking-wide">
+                      {dataDestaque.mes} · {destaque.ano}
+                    </p>
+                  </>
+                ) : (
+                  <p className="font-display text-6xl md:text-7xl text-zinc-200">
+                    {destaque.ano}
+                  </p>
+                )}
 
                 <p className="inline-flex items-center gap-2 text-xs text-zinc-500 mt-4">
                   <MapPin
                     size={15}
                     aria-hidden="true"
                   />
-                  Desterro · PB
+                  {destaque.local}
                 </p>
               </div>
 
@@ -77,23 +91,20 @@ export default function Resultados() {
                   />
 
                   <span className="text-xs font-bold uppercase tracking-widest">
-                    Institucional
+                    {destaque.tipo}
                   </span>
                 </div>
 
                 <h3 className="font-display text-4xl md:text-5xl text-black tracking-wide leading-none mb-5">
-                  Projeto recebe Moção de Apoio da Câmara Municipal de Desterro
+                  {destaque.titulo}
                 </h3>
 
                 <p className="text-zinc-600 leading-relaxed max-w-3xl mb-7">
-                  O Projeto Jiu-Jitsu — Disciplina e Educação
-                  para a Vida recebeu reconhecimento do Poder
-                  Legislativo municipal e apresentou sua
-                  trajetória e atuação à população de Desterro.
+                  {destaque.resumo}
                 </p>
 
                 <Link
-                  to="/noticias/mocao-de-apoio-camara-desterro-2026"
+                  to={destaque.link}
                   className="inline-flex items-center gap-2 font-bold text-sm text-black hover:text-accent transition-colors"
                 >
                   Ler notícia
@@ -111,37 +122,31 @@ export default function Resultados() {
         <section className="bg-zinc-100 py-20 md:py-24 px-6">
           <div className="max-w-7xl mx-auto">
             <div className="max-w-2xl mb-12">
-              <p className="text-accent font-bold uppercase tracking-[4px] text-xs mb-3">
-                No tatame
-              </p>
-
               <h2 className="font-display text-5xl md:text-6xl text-black tracking-wide">
-                Competições
+                Resultados e notícias
               </h2>
 
               <p className="text-zinc-600 mt-4 leading-relaxed">
-                Alguns registros da participação do projeto em
-                eventos esportivos dentro e fora da Paraíba.
+                Competições, conquistas e acontecimentos do
+                projeto, do mais recente para o mais antigo.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-7 gap-y-12">
-              {resultados.map((resultado) => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10">
+              {demais.map((resultado) => (
                 <article
                   key={resultado.id}
                   className="group"
                 >
                   <div className="overflow-hidden rounded-xl bg-zinc-900 aspect-[16/10]">
-                    <img
+                    <ResultadoImagem
                       src={resultado.imagem}
                       alt={resultado.titulo}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                      className="w-full h-full transition-transform duration-500 group-hover:scale-[1.02]"
                     />
                   </div>
 
-                  <div className="pt-5">
+                  <div className="pt-4">
                     <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] uppercase tracking-widest font-bold text-zinc-400 mb-3">
                       <span className="inline-flex items-center gap-1.5">
                         <CalendarDays
@@ -160,7 +165,7 @@ export default function Resultados() {
                       </span>
                     </div>
 
-                    <h3 className="font-display text-3xl md:text-4xl text-black tracking-wide leading-none mb-3">
+                    <h3 className="font-display text-2xl md:text-3xl text-black tracking-wide leading-none mb-3">
                       {resultado.titulo}
                     </h3>
 

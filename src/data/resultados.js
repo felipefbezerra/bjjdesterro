@@ -1,6 +1,17 @@
+/*
+ * Resultados e notícias do projeto, do mais recente para o mais antigo.
+ *
+ * Para publicar um novo, acrescente-o no TOPO da lista. Os itens com
+ * `link` são notícias: as 3 primeiras aparecem automaticamente na
+ * página inicial, e a primeira vira o "Destaque recente" em Resultados.
+ *
+ * `data` (AAAA-MM-DD) é opcional e mostra o dia e o mês no destaque.
+ * Sem `imagem`, o cartão mostra a logo do projeto.
+ */
 export const resultados = [
   {
     id: 'graduacao-2026',
+    data: '2026-12-05',
     ano: '2026',
     tipo: 'Graduação',
     titulo: 'Cerca de 50 alunos graduados',
@@ -13,6 +24,7 @@ export const resultados = [
 
   {
     id: 'copa-sertao-2026',
+    data: '2026-09-20',
     ano: '2026',
     tipo: 'Competição',
     titulo: '16 medalhas na Copa Sertão',
@@ -21,6 +33,19 @@ export const resultados = [
     local: 'Patos · PB',
     imagem: '/img/campeonatos/equipemedalhista-1600.jpg',
     link: '/noticias/copa-sertao-jiu-jitsu-patos-2026',
+  },
+
+  {
+    id: 'mocao-camara-2026',
+    data: '2026-06-13',
+    ano: '2026',
+    tipo: 'Institucional',
+    titulo: 'Moção de Apoio da Câmara Municipal',
+    resumo:
+      'O projeto recebeu reconhecimento do Poder Legislativo municipal e apresentou sua trajetória e atuação à população de Desterro.',
+    local: 'Desterro · PB',
+    imagem: '/img/midia/mocaodeapoio2026.jpeg',
+    link: '/noticias/mocao-de-apoio-camara-desterro-2026',
   },
 
   {
@@ -67,3 +92,20 @@ export const resultados = [
     imagem: '/img/campeonatos/openpatos.jpeg',
   },
 ]
+
+/* Só os itens com página de notícia, na mesma ordem da lista */
+export const noticias = resultados.filter((item) => item.link)
+
+const MESES = [
+  'JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN',
+  'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ',
+]
+
+/* '2026-06-13' -> { dia: '13', mes: 'JUN' } */
+export function partesDaData(data) {
+  if (!data) return null
+
+  const [, mes, dia] = data.split('-')
+
+  return { dia, mes: MESES[Number(mes) - 1] }
+}

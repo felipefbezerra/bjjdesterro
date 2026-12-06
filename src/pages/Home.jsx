@@ -12,7 +12,8 @@ import {
 import SEO from '../components/SEO'
 import agenda from '../data/agenda.json'
 import { contact } from '../data/contacts'
-import { resultados } from '../data/resultados'
+import ResultadoImagem from '../components/ResultadoImagem'
+import { noticias } from '../data/resultados'
 
 const stats = [
   {
@@ -33,11 +34,8 @@ const stats = [
   },
 ]
 
-const highlightIds = ['paraibano-2026-ramon', 'open-itapetim-2026']
-
-const otherResults = resultados.filter((item) =>
-  highlightIds.includes(item.id),
-)
+/* As 3 notícias mais recentes de data/resultados.js, automaticamente */
+const [ultimaNoticia, ...noticiasAnteriores] = noticias.slice(0, 3)
 
 const galleryPreview = [
   {
@@ -556,42 +554,30 @@ export default function Home() {
             </Link>
           </div>
 
+          {/* Notícia mais recente em destaque (vem de data/resultados.js) */}
           <Link
-            to="/noticias/copa-sertao-jiu-jitsu-patos-2026"
+            to={ultimaNoticia.link}
             className="group grid grid-cols-1 lg:grid-cols-[3fr_2fr] bg-black text-white rounded-xl overflow-hidden"
           >
             <div className="h-56 lg:h-72 overflow-hidden">
-              <img
-                src="/img/campeonatos/equipemedalhista-1600.jpg"
-                alt="Equipe do projeto com os 16 medalhistas da Copa Sertão 2026"
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+              <ResultadoImagem
+                src={ultimaNoticia.imagem}
+                alt={ultimaNoticia.titulo}
+                className="w-full h-full transition-transform duration-500 group-hover:scale-[1.02]"
               />
             </div>
 
             <div className="p-6 md:p-8 flex flex-col justify-center">
               <p className="text-zinc-400 text-sm">
-                Copa Sertão de Jiu-Jitsu · Patos, PB · 2026
+                {ultimaNoticia.tipo} · {ultimaNoticia.local} · {ultimaNoticia.ano}
               </p>
 
               <h3 className="font-display text-4xl md:text-5xl tracking-wide leading-none mt-2">
-                16 medalhas
+                {ultimaNoticia.titulo}
               </h3>
 
-              <p className="mt-4 flex gap-5 text-sm text-zinc-300">
-                <span>
-                  <strong className="text-white text-lg">11</strong>{' '}
-                  ouros
-                </span>
-                <span>
-                  <strong className="text-white text-lg">4</strong>{' '}
-                  pratas
-                </span>
-                <span>
-                  <strong className="text-white text-lg">1</strong>{' '}
-                  bronze
-                </span>
+              <p className="mt-4 text-sm text-zinc-300 leading-relaxed">
+                {ultimaNoticia.resumo}
               </p>
 
               <span className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-red-400 group-hover:text-white transition-colors">
@@ -604,30 +590,32 @@ export default function Home() {
             </div>
           </Link>
 
+          {/* As duas notícias seguintes */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-            {otherResults.map((item) => (
-              <article
+            {noticiasAnteriores.map((item) => (
+              <Link
                 key={item.id}
-                className="flex gap-4 items-center"
+                to={item.link}
+                className="group flex gap-4 items-center"
               >
-                <img
-                  src={item.imagem}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  className="w-16 h-16 rounded-lg object-cover flex-shrink-0"
-                />
+                <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
+                  <ResultadoImagem
+                    src={item.imagem}
+                    alt=""
+                    className="w-full h-full"
+                  />
+                </div>
 
                 <div>
                   <p className="text-xs text-zinc-500">
-                    {item.local} · {item.ano}
+                    {item.tipo} · {item.local} · {item.ano}
                   </p>
 
-                  <h3 className="font-bold text-black mt-1">
+                  <h3 className="font-bold text-black mt-1 group-hover:text-accent transition-colors">
                     {item.titulo}
                   </h3>
                 </div>
-              </article>
+              </Link>
             ))}
           </div>
         </div>
