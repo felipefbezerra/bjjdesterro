@@ -128,6 +128,14 @@ const referencias = [
     veiculo: 'Portal do Curimataú',
     url: 'https://portaldocurimatau.com.br/entretenimento/projeto-social-jiu-jitsu-realiza-primeira-graduacao-oficial-em-desterro-pb/',
   },
+  {
+    veiculo: 'Teixeira em Foco',
+    url: 'https://teixeiraemfoco.com/noticia/21095/projeto-social-jiu-jitsu-realiza-primeira-graduacao-oficial-em-desterro-pb',
+  },
+  {
+    veiculo: 'Patos Online',
+    url: 'https://patosonline.com/noticia/282779/projeto-social-jiu-jitsu-realiza-primeira-graduacao-oficial-em-desterro-pb',
+  },
 ]
 
 export default function NoticiaGraduacao2026() {
