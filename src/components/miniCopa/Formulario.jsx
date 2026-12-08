@@ -200,3 +200,13 @@ export async function buscarEquipes() {
 
   return resultado.equipes
 }
+
+/* Chaves publicadas pela organização: só nome, equipe e divisão */
+export async function buscarChaves() {
+  const resposta = await fetch(`${miniCopa.urlInscricao}?acao=chaves`)
+  const resultado = await resposta.json()
+
+  if (!resultado.ok) throw new Error(resultado.erro)
+
+  return resultado
+}

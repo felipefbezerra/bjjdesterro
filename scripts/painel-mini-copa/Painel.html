@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --vermelho: #8b0000;
+    --fundo: #f4f4f4;
+    --borda: #e4e4e7;
+    --texto: #18181b;
+    --suave: #71717a;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 14px;
+    color: var(--texto);
+    background: var(--fundo);
+  }
+
+  h1, h2, h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-weight: 400;
+    letter-spacing: .04em;
+    margin: 0;
+  }
+
+  button, input, select { font: inherit; }
+
+  .topo {
+    background: #000;
+    color: #fff;
+    padding: 16px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .topo h1 { font-size: 28px; }
+  .topo h1 span { color: #ef4444; }
+  .topo .usuario { color: #a1a1aa; font-size: 12px; }
+
+  .abas {
+    background: #000;
+    padding: 0 24px;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+  }
+
+  .abas button {
+    background: none;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    color: #a1a1aa;
+    padding: 10px 14px;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .abas button.ativa { color: #fff; border-color: var(--vermelho); }
+
+  main { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+  .cartao {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.05);
+  }
+
+  .grade { display: grid; gap: 16px; }
+  .grade.numeros { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+  .grade.listas { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 16px; }
+
+  .numero strong { display: block; font-family: 'Bebas Neue'; font-size: 44px; line-height: 1; }
+  .numero span, .rotulo {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--suave);
+  }
+
+  .barra { margin-top: 10px; }
+  .barra .linha { display: flex; justify-content: space-between; font-size: 13px; }
+  .barra .trilho { height: 6px; background: var(--fundo); border-radius: 3px; margin-top: 4px; }
+  .barra .cheio { height: 6px; background: var(--vermelho); border-radius: 3px; }
+
+  .filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
+
+  input[type=search], select, input[type=text] {
+    border: 1px solid #d4d4d8;
+    border-radius: 8px;
+    padding: 8px 10px;
+    background: #fff;
+  }
+
+  input[type=search] { min-width: 240px; }
+
+  .tabela-rolagem { overflow-x: auto; }
+
+  table { width: 100%; border-collapse: collapse; background: #fff; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--borda); vertical-align: top; }
+  th { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); white-space: nowrap; }
+  td small { color: var(--suave); display: block; }
+
+  a { color: var(--vermelho); }
+
+  .botao {
+    border: 1px solid #d4d4d8;
+    background: #fff;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .botao:hover { border-color: #000; }
+  .botao.principal { background: var(--vermelho); border-color: var(--vermelho); color: #fff; }
+  .botao.escuro { background: #000; border-color: #000; color: #fff; }
+  .botao:disabled { opacity: .5; cursor: default; }
+  .botao.confirmar { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+
+  .selo {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .selo.Pendente { background: #fef3c7; color: #92400e; }
+  .selo.Aprovada { background: #dcfce7; color: #166534; }
+  .selo.Recusada { background: #fee2e2; color: #991b1b; }
+
+  .barra-acoes {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--fundo);
+    padding: 12px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .estado-rascunho { font-size: 12px; color: var(--suave); margin-left: auto; }
+  .estado-rascunho.sujo { color: #b45309; font-weight: 700; }
+
+  .divisao { margin-top: 16px; }
+  .divisao-topo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .divisao-topo input { font-weight: 700; flex: 1; min-width: 220px; }
+
+  .aviso {
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+
+  .aviso.amarelo { background: #fef3c7; color: #92400e; }
+  .aviso.vermelho { background: #fee2e2; color: #991b1b; }
+  .aviso.cinza { background: var(--fundo); color: var(--suave); }
+
+  .lutas { margin-top: 12px; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .luta { border: 1px solid var(--borda); border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+  .luta.mesma-equipe { border-color: #fca5a5; background: #fff1f2; }
+  .luta .rotulo { display: block; margin-bottom: 2px; }
+
+  .carregando, .erro { padding: 60px 24px; text-align: center; }
+  .erro { color: #991b1b; }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #000;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    opacity: 0;
+    transition: opacity .2s;
+    pointer-events: none;
+  }
+
+  .toast.visivel { opacity: 1; }
+  .oculto { display: none !important; }
+</style>
+</head>
+<body>
+  <div class="topo">
+    <h1>Mini Copa 2027 · <span>Painel</span></h1>
+    <div>
+      <span class="usuario" id="usuario"></span>
+      <button class="botao" id="atualizar">Atualizar dados</button>
+    </div>
+  </div>
+
+  <nav class="abas" id="abas">
+    <button data-aba="resumo" class="ativa">Resumo</button>
+    <button data-aba="inscritos">Inscritos</button>
+    <button data-aba="equipes">Equipes</button>
+    <button data-aba="chaves">Chaves</button>
+  </nav>
+
+  <main id="conteudo">
+    <p class="carregando">Carregando dados da planilha...</p>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+/*
+ * Tudo o que vem da planilha é escrito com textContent (função h),
+ * nunca como HTML: os dados foram digitados por pessoas de fora.
+ */
+
+const ORDEM_CATEGORIAS = ['Infantil', 'Infantojuvenil / Juvenil']
+const ORDEM_FAIXAS = ['Branca', 'Cinza', 'Amarela', 'Laranja', 'Verde', 'Azul', 'Roxa']
+
+const estado = {
+  aba: 'resumo',
+  equipes: [],
+  inscricoes: [],
+  divisoes: [], // [{ id, nome, protocolos: [] }]
+  publicadoEm: '',
+  sujo: false,
+  filtros: { busca: '', equipe: '', categoria: '', sexo: '', faixa: '' },
+}
+
+let proximoId = 1
+
+/* ---------- Utilitários ---------- */
+
+function h(tag, atributos, ...filhos) {
+  const el = document.createElement(tag)
+
+  Object.entries(atributos || {}).forEach(([chave, valor]) => {
+    if (valor === undefined || valor === null || valor === false) return
+    if (chave.startsWith('on')) el.addEventListener(chave.slice(2), valor)
+    else if (chave === 'class') el.className = valor
+    else if (chave === 'value') el.value = valor
+    else el.setAttribute(chave, valor === true ? '' : valor)
+  })
+
+  filhos.flat().forEach((filho) => {
+    if (filho === null || filho === undefined || filho === false) return
+    el.append(filho instanceof Node ? filho : document.createTextNode(String(filho)))
+  })
+
+  return el
+}
+
+function normalizar(texto) {
+  return String(texto || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+}
+
+function contar(lista, chave) {
+  const total = {}
+  lista.forEach((item) => {
+    const valor = item[chave] || '—'
+    total[valor] = (total[valor] || 0) + 1
+  })
+  return Object.entries(total).sort((a, b) => b[1] - a[1])
+}
+
+function linkWhatsapp(numero) {
+  const digitos = String(numero || '').replace(/\D/g, '')
+  if (!digitos) return ''
+  const completo = digitos.length <= 11 ? '55' + digitos : digitos
+  return h('a', { href: 'https://wa.me/' + completo, target: '_blank', rel: 'noopener' }, numero)
+}
+
+function dataHora(iso) {
+  if (!iso) return ''
+  const data = new Date(iso)
+  return isNaN(data) ? iso : data.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+}
+
+function avisar(texto) {
+  const toast = document.getElementById('toast')
+  toast.textContent = texto
+  toast.classList.add('visivel')
+  clearTimeout(avisar.timer)
+  avisar.timer = setTimeout(() => toast.classList.remove('visivel'), 3000)
+}
+
+// Ações destrutivas pedem um segundo clique em até 4 segundos.
+function confirmar(botao, texto, acao) {
+  if (botao.dataset.armado) {
+    delete botao.dataset.armado
+    acao()
+    return
+  }
+  const original = botao.textContent
+  botao.dataset.armado = '1'
+  botao.textContent = texto
+  botao.classList.add('confirmar')
+  setTimeout(() => {
+    delete botao.dataset.armado
+    botao.textContent = original
+    botao.classList.remove('confirmar')
+  }, 4000)
+}
+
+function chamar(funcao, ...args) {
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler((erro) => reject(erro))
+      [funcao](...args)
+  })
+}
+
+function inscricaoPorProtocolo() {
+  const mapa = {}
+  estado.inscricoes.forEach((item) => { mapa[item.protocolo] = item })
+  return mapa
+}
+
+/* ---------- Chave (mesma regra de src/data/miniCopa.js) ---------- */
+
+function montarChave(atletas) {
+  if (atletas.length < 2) return []
+
+  let tamanho = 2
+  while (tamanho < atletas.length) tamanho *= 2
+
+  let ordem = [1, 2]
+  while (ordem.length < tamanho) {
+    const total = ordem.length * 2 + 1
+    ordem = ordem.flatMap((semente) => [semente, total - semente])
+  }
+
+  const rodadas = []
+  let numero = 0
+  let lados = ordem.map((s) => (atletas[s - 1] ? { atleta: atletas[s - 1] } : null))
+
+  while (lados.length > 1) {
+    const lutas = []
+    const proximos = []
+    for (let i = 0; i < lados.length; i += 2) {
+      const a = lados[i]
+      const b = lados[i + 1]
+      if (a && b) {
+        numero += 1
+        lutas.push({ numero, a, b })
+        proximos.push({ vencedorDe: numero })
+      } else {
+        lutas.push({ numero: null, a: a || b, b: null })
+        proximos.push(a || b)
+      }
+    }
+    rodadas.push(lutas)
+    lados = proximos
+  }
+
+  return rodadas
+}
+
+function conflitosDeEquipe(atletas) {
+  const rodadas = montarChave(atletas)
+  if (!rodadas.length) return 0
+  return rodadas[0].filter((luta) => luta.numero && luta.a.atleta.equipeCodigo === luta.b.atleta.equipeCodigo).length
+}
+
+// Sorteia evitando, se possível, atletas da mesma equipe na 1ª rodada.
+function sortear(divisao) {
+  const mapa = inscricaoPorProtocolo()
+  let melhor = divisao.protocolos.slice()
+  let menor = Infinity
+
+  for (let tentativa = 0; tentativa < 400 && menor > 0; tentativa++) {
+    const lista = divisao.protocolos.slice()
+    for (let i = lista.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[lista[i], lista[j]] = [lista[j], lista[i]]
+    }
+    const conflitos = conflitosDeEquipe(lista.map((p) => mapa[p]).filter(Boolean))
+    if (conflitos < menor) {
+      menor = conflitos
+      melhor = lista
+    }
+  }
+
+  divisao.protocolos = melhor
+}
+
+/* ---------- Dados ---------- */
+
+function carregar() {
+  document.getElementById('conteudo').replaceChildren(
+    h('p', { class: 'carregando' }, 'Carregando dados da planilha...'),
+  )
+
+  chamar('carregarPainel')
+    .then((dados) => {
+      estado.equipes = dados.equipes
+      estado.inscricoes = dados.inscricoes
+      estado.divisoes = dados.divisoes.map((d) => ({ id: proximoId++, nome: d.nome, protocolos: d.protocolos }))
+      estado.publicadoEm = dados.publicadoEm
+      estado.sujo = false
+      document.getElementById('usuario').textContent = dados.usuario ? dados.usuario + ' · ' : ''
+      desenhar()
+    })
+    .catch((erro) => {
+      document.getElementById('conteudo').replaceChildren(
+        h('p', { class: 'erro' }, erro && erro.message ? erro.message : 'Não foi possível carregar os dados.'),
+      )
+    })
+}
+
+function marcarSujo() {
+  estado.sujo = true
+  desenhar()
+}
+
+/* ---------- Telas ---------- */
+
+function desenhar() {
+  document.querySelectorAll('#abas button').forEach((botao) => {
+    botao.classList.toggle('ativa', botao.dataset.aba === estado.aba)
+  })
+
+  const telas = { resumo: telaResumo, inscritos: telaInscritos, equipes: telaEquipes, chaves: telaChaves }
+  const rolagem = window.scrollY
+  document.getElementById('conteudo').replaceChildren(telas[estado.aba]())
+  window.scrollTo(0, rolagem)
+}
+
+function listaDeBarras(titulo, pares) {
+  const maior = Math.max(1, ...pares.map((p) => p[1]))
+  return h('div', { class: 'cartao' },
+    h('span', { class: 'rotulo' }, titulo),
+    pares.length ? pares.map(([nome, valor]) =>
+      h('div', { class: 'barra' },
+        h('div', { class: 'linha' }, h('span', {}, nome), h('strong', {}, valor)),
+        h('div', { class: 'trilho' }, h('div', { class: 'cheio', style: 'width:' + (valor / maior) * 100 + '%' })),
+      ),
+    ) : h('p', { class: 'aviso cinza' }, 'Sem dados ainda.'),
+  )
+}
+
+function telaResumo() {
+  const pendentes = estado.equipes.filter((e) => e.status === 'Pendente').length
+  const aprovadas = estado.equipes.filter((e) => e.status === 'Aprovada').length
+  const pagamentos = estado.inscricoes.filter((i) => i.pagamento).length
+
+  const numeros = [
+    ['Inscritos', estado.inscricoes.length],
+    ['Equipes aprovadas', aprovadas],
+    ['Equipes pendentes', pendentes],
+    ['Divisões no rascunho', estado.divisoes.length],
+  ]
+
+  if (pagamentos) numeros.push(['Com pagamento anotado', pagamentos])
+
+  return h('div', {},
+    h('div', { class: 'grade numeros' },
+      numeros.map(([rotulo, valor]) =>
+        h('div', { class: 'cartao numero' }, h('strong', {}, valor), h('span', {}, rotulo)),
+      ),
+    ),
+    pendentes ? h('p', { class: 'aviso amarelo' }, pendentes + ' equipe(s) aguardando aprovação na aba Equipes.') : null,
+    h('div', { class: 'grade listas' },
+      listaDeBarras('Por categoria', contar(estado.inscricoes, 'categoria')),
+      listaDeBarras('Por sexo', contar(estado.inscricoes, 'atletaSexo')),
+      listaDeBarras('Por faixa', contar(estado.inscricoes, 'atletaFaixa')),
+      listaDeBarras('Por equipe', contar(estado.inscricoes, 'equipe')),
+    ),
+  )
+}
+
+function opcoes(valores, atual, rotuloVazio) {
+  return [h('option', { value: '' }, rotuloVazio)].concat(
+    valores.map((v) => h('option', { value: v, selected: v === atual }, v)),
+  )
+}
+
+function telaInscritos() {
+  const f = estado.filtros
+  const termo = normalizar(f.busca)
+
+  const lista = estado.inscricoes.filter((i) =>
+    (!termo || normalizar([i.atletaNome, i.protocolo, i.responsavelNome, i.equipe].join(' ')).includes(termo)) &&
+    (!f.equipe || i.equipe === f.equipe) &&
+    (!f.categoria || i.categoria === f.categoria) &&
+    (!f.sexo || i.atletaSexo === f.sexo) &&
+    (!f.faixa || i.atletaFaixa === f.faixa),
+  )
+
+  const unicos = (chave) => [...new Set(estado.inscricoes.map((i) => i[chave]).filter(Boolean))].sort()
+
+  const filtro = (chave, valores, vazio) =>
+    h('select', { onchange: (e) => { f[chave] = e.target.value; desenhar() } }, opcoes(valores, f[chave], vazio))
+
+  return h('div', {},
+    h('div', { class: 'filtros' },
+      h('input', {
+        type: 'search',
+        placeholder: 'Buscar atleta, protocolo ou responsável',
+        value: f.busca,
+        oninput: (e) => {
+          f.busca = e.target.value
+          const posicao = e.target.selectionStart
+          desenhar()
+          const campo = document.querySelector('input[type=search]')
+          campo.focus()
+          campo.setSelectionRange(posicao, posicao)
+        },
+      }),
+      filtro('equipe', unicos('equipe'), 'Todas as equipes'),
+      filtro('categoria', unicos('categoria'), 'Todas as categorias'),
+      filtro('sexo', unicos('atletaSexo'), 'Ambos os sexos'),
+      filtro('faixa', ORDEM_FAIXAS.filter((x) => unicos('atletaFaixa').includes(x)), 'Todas as faixas'),
+      h('span', { class: 'rotulo' }, lista.length + ' de ' + estado.inscricoes.length),
+    ),
+    h('div', { class: 'cartao tabela-rolagem' },
+      h('table', {},
+        h('thead', {}, h('tr', {}, ['Protocolo', 'Atleta', 'Categoria', 'Faixa', 'Peso', 'Equipe', 'Responsável', 'Imagem', 'Pagamento'].map((t) => h('th', {}, t)))),
+        h('tbody', {},
+          lista.map((i) => h('tr', {},
+            h('td', {}, i.protocolo, h('small', {}, dataHora(i.recebidoEm))),
+            h('td', {}, h('strong', {}, i.atletaNome), h('small', {}, i.atletaSexo + ' · ' + i.atletaIdade + ' anos')),
+            h('td', {}, i.categoria),
+            h('td', {}, i.atletaFaixa),
+            h('td', {}, i.atletaPeso + ' kg'),
+            h('td', {}, i.equipe, h('small', {}, i.cidade)),
+            h('td', {}, i.responsavelNome + ' (' + i.responsavelParentesco + ')', h('small', {}, linkWhatsapp(i.responsavelWhatsapp))),
+            h('td', {}, i.autorizaImagem),
+            h('td', {}, i.pagamento || '—'),
+          )),
+        ),
+      ),
+      lista.length ? null : h('p', { class: 'aviso cinza' }, 'Nenhum inscrito encontrado.'),
+    ),
+  )
+}
+
+function telaEquipes() {
+  const atletasPorEquipe = {}
+  estado.inscricoes.forEach((i) => {
+    atletasPorEquipe[i.equipeCodigo] = (atletasPorEquipe[i.equipeCodigo] || 0) + 1
+  })
+
+  const ordem = { Pendente: 0, Aprovada: 1, Recusada: 2 }
+  const lista = estado.equipes.slice().sort((a, b) =>
+    (ordem[a.status] ?? 3) - (ordem[b.status] ?? 3) || a.equipe.localeCompare(b.equipe, 'pt-BR'),
+  )
+
+  const mudarStatus = (equipe, status, botao) => {
+    botao.disabled = true
+    chamar('definirStatusEquipe', equipe.codigo, status)
+      .then(() => {
+        equipe.status = status
+        avisar(equipe.equipe + ': ' + status)
+        desenhar()
+      })
+      .catch((erro) => {
+        botao.disabled = false
+        avisar(erro.message || 'Não foi possível alterar.')
+      })
+  }
+
+  return h('div', { class: 'cartao tabela-rolagem' },
+    h('table', {},
+      h('thead', {}, h('tr', {}, ['Código', 'Status', 'Equipe', 'Professor', 'Contato', 'Atletas', ''].map((t) => h('th', {}, t)))),
+      h('tbody', {},
+        lista.map((e) => h('tr', {},
+          h('td', {}, e.codigo, h('small', {}, dataHora(e.recebidoEm))),
+          h('td', {}, h('span', { class: 'selo ' + e.status }, e.status || '—')),
+          h('td', {}, h('strong', {}, e.equipe), h('small', {}, e.cidade)),
+          h('td', {}, e.professor, h('small', {}, e.professorGraduacao)),
+          h('td', {}, linkWhatsapp(e.professorWhatsapp), h('small', {}, e.professorEmail)),
+          h('td', {}, atletasPorEquipe[e.codigo] || 0),
+          h('td', {},
+            ['Aprovada', 'Recusada', 'Pendente']
+              .filter((s) => s !== e.status)
+              .map((s) => h('button', {
+                class: 'botao' + (s === 'Aprovada' ? ' principal' : ''),
+                style: 'margin:2px',
+                onclick: (ev) => mudarStatus(e, s, ev.target),
+              }, s === 'Aprovada' ? 'Aprovar' : s === 'Recusada' ? 'Recusar' : 'Voltar a pendente')),
+          ),
+        )),
+      ),
+    ),
+    lista.length ? null : h('p', { class: 'aviso cinza' }, 'Nenhuma equipe cadastrada ainda.'),
+  )
+}
+
+/* ---------- Chaves ---------- */
+
+function gerarDivisoes() {
+  const grupos = {}
+
+  estado.inscricoes.forEach((i) => {
+    const nome = [i.categoria, i.atletaSexo, i.atletaFaixa].join(' · ')
+    grupos[nome] = grupos[nome] || { i, protocolos: [] }
+    grupos[nome].protocolos.push(i)
+  })
+
+  const posicao = (lista, valor) => {
+    const p = lista.indexOf(valor)
+    return p < 0 ? 99 : p
+  }
+
+  estado.divisoes = Object.entries(grupos)
+    .sort(([, a], [, b]) =>
+      posicao(ORDEM_CATEGORIAS, a.i.categoria) - posicao(ORDEM_CATEGORIAS, b.i.categoria) ||
+      a.i.atletaSexo.localeCompare(b.i.atletaSexo) ||
+      posicao(ORDEM_FAIXAS, a.i.atletaFaixa) - posicao(ORDEM_FAIXAS, b.i.atletaFaixa),
+    )
+    .map(([nome, grupo]) => ({
+      id: proximoId++,
+      nome,
+      protocolos: grupo.protocolos
+        .sort((a, b) => Number(a.atletaPeso) - Number(b.atletaPeso))
+        .map((i) => i.protocolo),
+    }))
+
+  marcarSujo()
+  avisar(estado.divisoes.length + ' divisões geradas. Agora é só ajustar e sortear.')
+}
+
+function moverAtleta(protocolo, origem, destinoId) {
+  let destino = estado.divisoes.find((d) => String(d.id) === destinoId)
+
+  if (destinoId === 'nova') {
+    const base = origem ? origem.nome : 'Nova divisão'
+    let nome = base + ' (2)'
+    let n = 2
+    while (estado.divisoes.some((d) => d.nome === nome)) nome = base + ' (' + ++n + ')'
+    destino = { id: proximoId++, nome, protocolos: [] }
+    const indice = origem ? estado.divisoes.indexOf(origem) + 1 : estado.divisoes.length
+    estado.divisoes.splice(indice, 0, destino)
+  }
+
+  if (!destino) return
+  if (origem) origem.protocolos = origem.protocolos.filter((p) => p !== protocolo)
+  destino.protocolos.push(protocolo)
+  marcarSujo()
+}
+
+function salvar(publicar) {
+  const botoes = document.querySelectorAll('.barra-acoes .botao')
+  botoes.forEach((b) => { b.disabled = true })
+
+  const divisoes = estado.divisoes
+    .filter((d) => d.protocolos.length)
+    .map((d) => ({ nome: d.nome.trim(), protocolos: d.protocolos }))
+
+  chamar(publicar ? 'publicarChaves' : 'salvarRascunho', divisoes)
+    .then((resultado) => {
+      estado.divisoes = estado.divisoes.filter((d) => d.protocolos.length)
+      estado.sujo = false
+      if (publicar) estado.publicadoEm = resultado.publicadoEm
+      avisar(publicar ? 'Chaves publicadas no site.' : 'Rascunho salvo na planilha.')
+      desenhar()
+    })
+    .catch((erro) => {
+      botoes.forEach((b) => { b.disabled = false })
+      avisar(erro.message || 'Não foi possível salvar.')
+    })
+}
+
+function telaChaves() {
+  const mapa = inscricaoPorProtocolo()
+  const distribuidos = new Set(estado.divisoes.flatMap((d) => d.protocolos))
+  const semDivisao = estado.inscricoes.filter((i) => !distribuidos.has(i.protocolo))
+  const nomes = estado.divisoes.map((d) => d.nome.trim())
+  const repetidos = nomes.filter((n, i) => nomes.indexOf(n) !== i)
+
+  const seletorDestino = (protocolo, origem) =>
+    h('select', { onchange: (e) => moverAtleta(protocolo, origem, e.target.value) },
+      h('option', { value: '' }, origem ? 'Mover para…' : 'Colocar em…'),
+      estado.divisoes.filter((d) => d !== origem).map((d) => h('option', { value: String(d.id) }, d.nome)),
+      h('option', { value: 'nova' }, '+ Nova divisão'),
+    )
+
+  const linhaAtleta = (i, ordem, origem) => h('tr', {},
+    h('td', {}, ordem || ''),
+    h('td', {}, h('strong', {}, i.atletaNome), h('small', {}, i.protocolo)),
+    h('td', {}, i.equipe),
+    h('td', {}, i.atletaIdade + ' anos'),
+    h('td', {}, i.atletaFaixa),
+    h('td', {}, i.atletaPeso + ' kg'),
+    h('td', {}, seletorDestino(i.protocolo, origem)),
+  )
+
+  const tabelaAtletas = (linhas) => h('div', { class: 'tabela-rolagem' },
+    h('table', {},
+      h('thead', {}, h('tr', {}, ['#', 'Atleta', 'Equipe', 'Idade', 'Faixa', 'Peso', ''].map((t) => h('th', {}, t)))),
+      h('tbody', {}, linhas),
+    ),
+  )
+
+  const previa = (divisao) => {
+    const atletas = divisao.protocolos.map((p) => mapa[p]).filter(Boolean)
+    if (atletas.length === 1) return h('p', { class: 'aviso amarelo' }, 'Só um atleta: junte com outra divisão ou ele fica sem adversário.')
+
+    const rodadas = montarChave(atletas)
+    if (!rodadas.length) return null
+
+    const nomeLado = (lado) => lado.vencedorDe ? 'Vencedor da luta ' + lado.vencedorDe : lado.atleta.atletaNome + ' (' + lado.atleta.equipe + ')'
+
+    return h('div', { class: 'lutas' },
+      rodadas[0].map((luta) => {
+        const mesma = luta.numero && luta.a.atleta.equipeCodigo === luta.b.atleta.equipeCodigo
+        return h('div', { class: 'luta' + (mesma ? ' mesma-equipe' : '') },
+          h('span', { class: 'rotulo' }, luta.numero ? 'Luta ' + luta.numero + (mesma ? ' · mesma equipe' : '') : 'Passa direto'),
+          nomeLado(luta.a),
+          luta.b ? h('div', {}, 'x ' + nomeLado(luta.b)) : null,
+        )
+      }),
+    )
+  }
+
+  return h('div', {},
+    h('div', { class: 'barra-acoes' },
+      h('button', {
+        class: 'botao escuro',
+        onclick: (e) => estado.divisoes.length
+          ? confirmar(e.target, 'Substituir o rascunho atual?', gerarDivisoes)
+          : gerarDivisoes(),
+      }, 'Gerar divisões pelas inscrições'),
+      h('button', {
+        class: 'botao',
+        disabled: !estado.divisoes.length,
+        onclick: () => { estado.divisoes.forEach(sortear); marcarSujo(); avisar('Todas as divisões sorteadas.') },
+      }, 'Sortear todas'),
+      h('button', { class: 'botao', onclick: () => salvar(false), disabled: !estado.sujo }, 'Salvar rascunho'),
+      h('button', {
+        class: 'botao principal',
+        disabled: !estado.divisoes.length || repetidos.length > 0,
+        onclick: (e) => confirmar(e.target, 'Confirmar publicação?', () => salvar(true)),
+      }, 'Publicar no site'),
+      estado.publicadoEm ? h('button', {
+        class: 'botao',
+        onclick: (e) => confirmar(e.target, 'Tirar do site?', () => {
+          chamar('retirarPublicacao').then(() => {
+            estado.publicadoEm = ''
+            avisar('As chaves saíram do site.')
+            desenhar()
+          }).catch((erro) => avisar(erro.message))
+        }),
+      }, 'Retirar do site') : null,
+      h('span', { class: 'estado-rascunho' + (estado.sujo ? ' sujo' : '') },
+        estado.sujo ? 'Alterações não salvas' : 'Rascunho salvo',
+        estado.publicadoEm ? ' · Publicado em ' + dataHora(estado.publicadoEm) : ' · Não publicado',
+      ),
+    ),
+
+    h('p', { class: 'aviso cinza' },
+      'O site mostra só o nome do atleta, a equipe e a divisão. ',
+      'Depois de mudar algo, publique de novo para atualizar o site.',
+    ),
+
+    repetidos.length ? h('p', { class: 'aviso vermelho' }, 'Há divisões com o mesmo nome: ' + [...new Set(repetidos)].join(', ')) : null,
+
+    semDivisao.length && estado.divisoes.length ? h('div', { class: 'cartao divisao' },
+      h('h2', {}, 'Sem divisão (' + semDivisao.length + ')'),
+      h('p', { class: 'aviso amarelo' }, 'Inscrições que chegaram depois da geração das divisões. Coloque cada atleta numa divisão.'),
+      tabelaAtletas(semDivisao.map((i) => linhaAtleta(i, '', null))),
+    ) : null,
+
+    !estado.divisoes.length ? h('div', { class: 'cartao divisao' },
+      h('p', {}, estado.inscricoes.length
+        ? 'Clique em "Gerar divisões pelas inscrições" para agrupar os atletas por categoria, sexo e faixa (ordenados pelo peso).'
+        : 'Ainda não há inscrições.'),
+    ) : null,
+
+    estado.divisoes.map((divisao) => h('div', { class: 'cartao divisao' },
+      h('div', { class: 'divisao-topo' },
+        h('input', {
+          type: 'text',
+          value: divisao.nome,
+          'aria-label': 'Nome da divisão',
+          onchange: (e) => { divisao.nome = e.target.value; marcarSujo() },
+        }),
+        h('span', { class: 'rotulo' }, divisao.protocolos.length + ' atleta(s)'),
+        h('button', {
+          class: 'botao',
+          disabled: divisao.protocolos.length < 2,
+          onclick: () => { sortear(divisao); marcarSujo() },
+        }, 'Sortear'),
+        divisao.protocolos.length ? null : h('button', {
+          class: 'botao',
+          onclick: () => { estado.divisoes = estado.divisoes.filter((d) => d !== divisao); marcarSujo() },
+        }, 'Excluir divisão vazia'),
+      ),
+      divisao.protocolos.length
+        ? tabelaAtletas(divisao.protocolos.map((p, i) => mapa[p] ? linhaAtleta(mapa[p], i + 1, divisao) : null))
+        : h('p', { class: 'aviso cinza' }, 'Divisão vazia.'),
+      previa(divisao),
+    )),
+  )
+}
+
+/* ---------- Início ---------- */
+
+document.getElementById('abas').addEventListener('click', (e) => {
+  const aba = e.target.dataset.aba
+  if (!aba) return
+  estado.aba = aba
+  window.scrollTo(0, 0)
+  desenhar()
+})
+
+document.getElementById('atualizar').addEventListener('click', (e) => {
+  if (estado.sujo) confirmar(e.target, 'Descartar alterações?', carregar)
+  else carregar()
+})
+
+window.addEventListener('beforeunload', (e) => {
+  if (estado.sujo) e.preventDefault()
+})
+
+carregar()
+</script>
+</body>
+</html>

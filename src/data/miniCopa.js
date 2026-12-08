@@ -73,3 +73,64 @@ export function categoriaPorNascimento(dataNascimento) {
 
   return { idade, categoria: categoria || null }
 }
+
+/*
+ * Monta a chave eliminatória a partir da ordem do sorteio.
+ * A mesma regra está no painel (scripts/painel-mini-copa/Painel.html):
+ * se mudar aqui, mude lá também.
+ *
+ * Devolve as rodadas; cada luta tem dois lados, e cada lado é
+ * um atleta, "Vencedor da luta N" ou null (passa direto).
+ */
+export function montarChave(atletas) {
+  if (atletas.length < 2) return []
+
+  let tamanho = 2
+  while (tamanho < atletas.length) tamanho *= 2
+
+  // Ordem clássica dos cabeças de chave: 1 e 2 só se encontram na final
+  let ordem = [1, 2]
+  while (ordem.length < tamanho) {
+    const total = ordem.length * 2 + 1
+    ordem = ordem.flatMap((semente) => [semente, total - semente])
+  }
+
+  const rodadas = []
+  let numero = 0
+
+  let lados = ordem.map((semente) =>
+    atletas[semente - 1] ? { atleta: atletas[semente - 1] } : null,
+  )
+
+  while (lados.length > 1) {
+    const lutas = []
+    const proximos = []
+
+    for (let i = 0; i < lados.length; i += 2) {
+      const [a, b] = [lados[i], lados[i + 1]]
+
+      if (a && b) {
+        numero += 1
+        lutas.push({ numero, a, b })
+        proximos.push({ vencedorDe: numero })
+      } else {
+        // Sem adversário: o atleta passa direto para a próxima rodada
+        lutas.push({ numero: null, a: a || b, b: null })
+        proximos.push(a || b)
+      }
+    }
+
+    rodadas.push(lutas)
+    lados = proximos
+  }
+
+  return rodadas
+}
+
+export function nomeDaRodada(indice, total) {
+  const faltam = total - indice
+  if (faltam === 1) return 'Final'
+  if (faltam === 2) return 'Semifinal'
+  if (faltam === 3) return 'Quartas de final'
+  return `${indice + 1}ª rodada`
+}

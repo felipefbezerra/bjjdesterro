@@ -24,6 +24,7 @@ import NoticiaCopaSertao from './pages/NoticiaCopaSertao'
 import NoticiaGraduacao2026 from './pages/NoticiaGraduacao2026'
 import MiniCopa from './pages/MiniCopa'
 import MiniCopaEquipe from './pages/MiniCopaEquipe'
+import MiniCopaChaves from './pages/MiniCopaChaves'
 import NotFound from './pages/NotFound'
 import Doacoes from './pages/Doacoes'
 
@@ -98,6 +99,11 @@ export default function App() {
           <Route
             path="/mini-copa-2027/equipe"
             element={<MiniCopaEquipe />}
+          />
+
+          <Route
+            path="/mini-copa-2027/chaves"
+            element={<MiniCopaChaves />}
           />
 
           <Route

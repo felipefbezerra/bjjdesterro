@@ -39,6 +39,7 @@ const VAZIO = {
   responsavelEmail: '',
   autorizaParticipacao: false,
   aceitaDados: false,
+  autorizaDivulgacao: false,
   autorizaImagem: false,
   site: '',
 }
@@ -55,6 +56,12 @@ const AUTORIZACOES = [
     obrigatorio: true,
     texto:
       'Autorizo o uso dos dados informados exclusivamente para a organização do evento (chaves, categorias e contato), conforme a LGPD.',
+  },
+  {
+    name: 'autorizaDivulgacao',
+    obrigatorio: true,
+    texto:
+      'Estou ciente de que o nome e a equipe do atleta serão divulgados nas chaves e nos resultados do evento. Data de nascimento, peso e contatos não são divulgados.',
   },
   {
     name: 'autorizaImagem',

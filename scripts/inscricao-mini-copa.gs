@@ -27,6 +27,9 @@
  *   "Recusada" tira a equipe da lista.
  * - Aba "Inscrições": cada atleta vira uma linha, ligada ao código da
  *   equipe. Nome da equipe, professor e cidade vêm da aba "Equipes".
+ * - Aba "Chaves públicas": escrita pelo painel da organização
+ *   (scripts/painel-mini-copa) ao publicar as chaves. O site lê só esta
+ *   aba em /mini-copa-2027/chaves.
  *
  * As abas e os cabeçalhos são criados no primeiro envio.
  * Ao alterar este script, publique de novo em
@@ -85,6 +88,7 @@ const INSCRICOES = {
     ['responsavelEmail', 'E-mail'],
     ['autorizaParticipacao', 'Autoriza participação'],
     ['aceitaDados', 'Aceita uso dos dados'],
+    ['autorizaDivulgacao', 'Ciente da divulgação nas chaves'],
     ['autorizaImagem', 'Autoriza imagem'],
     ['pagamento', 'Pagamento'],
   ],
@@ -125,9 +129,16 @@ function doPost(e) {
 }
 
 // ?acao=equipes devolve as equipes aprovadas (sem contatos).
+// ?acao=chaves devolve as chaves publicadas pelo painel (só nome e equipe).
 // Sem parâmetro, abrir a URL /exec no navegador mostra {"ok":true}.
 function doGet(e) {
-  if (e && e.parameter && e.parameter.acao === 'equipes') {
+  const acao = e && e.parameter ? e.parameter.acao : ''
+
+  if (acao === 'chaves') {
+    return responder(lerChavesPublicas())
+  }
+
+  if (acao === 'equipes') {
     const equipes = lerEquipes()
       .filter((item) => item.status === STATUS.aprovada)
       .map((item) => ({
@@ -182,7 +193,8 @@ function inscreverAtleta(dados) {
   if (
     faltaAlgum(dados, INSCRICOES.obrigatorios) ||
     !dados.autorizaParticipacao ||
-    !dados.aceitaDados
+    !dados.aceitaDados ||
+    !dados.autorizaDivulgacao
   ) {
     return { ok: false, erro: 'Preencha todos os campos obrigatórios.' }
   }
@@ -208,11 +220,45 @@ function inscreverAtleta(dados) {
     cidade: equipe.cidade,
     autorizaParticipacao: 'Sim',
     aceitaDados: 'Sim',
+    autorizaDivulgacao: 'Sim',
     autorizaImagem: dados.autorizaImagem ? 'Sim' : 'Não',
     pagamento: '',
   }))
 
   return { ok: true, protocolo: protocolo }
+}
+
+// Aba escrita pelo painel ao publicar: Divisão | Ordem | Atleta | Equipe | Publicado em
+const ABA_CHAVES_PUBLICAS = 'Chaves públicas'
+
+function lerChavesPublicas() {
+  const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ABA_CHAVES_PUBLICAS)
+  if (!aba) return { ok: true, divisoes: [], publicadoEm: '' }
+
+  const linhas = aba.getDataRange().getValues().slice(1)
+  const divisoes = []
+  const porNome = {}
+  let publicadoEm = ''
+
+  linhas
+    .filter((linha) => String(linha[0]).trim())
+    .sort((a, b) => Number(a[1]) - Number(b[1]))
+    .forEach((linha) => {
+      const nome = String(linha[0]).trim()
+      if (!porNome[nome]) {
+        porNome[nome] = { nome: nome, atletas: [] }
+        divisoes.push(porNome[nome])
+      }
+      porNome[nome].atletas.push({
+        nome: String(linha[2]).trim(),
+        equipe: String(linha[3]).trim(),
+      })
+      if (!publicadoEm && linha[4] instanceof Date) {
+        publicadoEm = linha[4].toISOString()
+      }
+    })
+
+  return { ok: true, divisoes: divisoes, publicadoEm: publicadoEm }
 }
 
 function lerEquipes() {
