@@ -1,9 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CheckCircle2, Loader2 } from 'lucide-react'
+import {
+  Check,
+  CheckCircle2,
+  Copy,
+  Loader2,
+  MessageCircle,
+} from 'lucide-react'
 
 import PageHero from '../components/PageHero'
 import SEO from '../components/SEO'
+import { createWhatsAppUrl } from '../data/contacts'
 import {
   Alerta,
   Armadilha,
@@ -71,37 +78,98 @@ const AUTORIZACOES = [
   },
 ]
 
-function Taxa({ taxa }) {
+function Taxa({ taxa, protocolo, atleta }) {
+  const [copiado, setCopiado] = useState(false)
+
+  const mensagem =
+    `Olá! Segue o comprovante da inscrição na ${miniCopa.nome}.
+` +
+    `Protocolo: ${protocolo}
+Atleta: ${atleta}
+Valor: ${taxa.valor}`
+
+  const copiarChave = async () => {
+    try {
+      await navigator.clipboard.writeText(taxa.chavePix)
+      setCopiado(true)
+      setTimeout(() => setCopiado(false), 2500)
+    } catch {
+      setCopiado(false)
+    }
+  }
+
   return (
-    <div className="mt-8 grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-6 items-center border border-zinc-200 rounded-xl p-6 text-left">
-      {taxa.qrCode && (
-        <img
-          src={taxa.qrCode}
-          alt="QR Code Pix para pagamento da inscrição"
-          className="w-40 h-40 mx-auto"
-        />
-      )}
+    <div className="mt-8 border border-zinc-200 rounded-xl p-6 text-left">
+      <p className="text-xs font-bold uppercase tracking-widest text-accent">
+        Falta o pagamento
+      </p>
 
-      <div className="text-sm text-zinc-600 leading-relaxed">
-        <p className="font-bold text-black text-base">
-          Taxa de inscrição: {taxa.valor}
-        </p>
-
-        {taxa.chavePix && (
-          <p className="mt-2">
-            Chave Pix:{' '}
-            <strong className="text-black break-all">
-              {taxa.chavePix}
-            </strong>
-          </p>
+      <div className="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-6 items-center mt-4">
+        {taxa.qrCode && (
+          <img
+            src={taxa.qrCode}
+            alt="QR Code Pix para pagamento da inscrição"
+            className="w-44 h-44 mx-auto"
+          />
         )}
 
-        <p className="mt-2">
-          A inscrição só é confirmada após o pagamento.
-          {taxa.contatoComprovante &&
-            ` Envie o comprovante para ${taxa.contatoComprovante}, informando o número de protocolo.`}
-        </p>
+        <div className="text-sm text-zinc-600 leading-relaxed">
+          <p className="font-display text-3xl text-black tracking-wide">
+            {taxa.valor}
+          </p>
+
+          <ol className="mt-3 space-y-1.5 list-decimal pl-5">
+            <li>
+              Pague pelo Pix com o QR Code
+              {taxa.chavePix ? ' ou com a chave abaixo' : ''}.
+            </li>
+            <li>
+              Confira se o recebedor é{' '}
+              <strong className="text-black">{taxa.recebedor}</strong>.
+            </li>
+            <li>
+              Envie o comprovante
+              {taxa.whatsappComprovante ? ' pelo botão abaixo' : ' à organização'}
+              , informando o protocolo <strong className="text-black">{protocolo}</strong>.
+            </li>
+          </ol>
+
+          {taxa.chavePix && (
+            <button
+              type="button"
+              onClick={copiarChave}
+              className="mt-4 inline-flex items-center gap-2 text-left text-xs bg-zinc-100 rounded-lg px-3 py-2 hover:bg-zinc-200 transition-colors"
+            >
+              {copiado ? (
+                <Check size={14} className="text-green-600 shrink-0" aria-hidden="true" />
+              ) : (
+                <Copy size={14} className="shrink-0" aria-hidden="true" />
+              )}
+              <span className="break-all">
+                {copiado ? 'Chave copiada' : `Chave Pix: ${taxa.chavePix}`}
+              </span>
+            </button>
+          )}
+        </div>
       </div>
+
+      {taxa.whatsappComprovante && (
+        <a
+          href={createWhatsAppUrl(taxa.whatsappComprovante, mensagem)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-6 w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-green-600 text-white font-bold text-xs uppercase tracking-widest hover:bg-green-700 transition-colors"
+        >
+          <MessageCircle size={16} aria-hidden="true" />
+          Enviar comprovante pelo WhatsApp
+        </a>
+      )}
+
+      <p className="text-xs text-zinc-500 mt-4">
+        A inscrição só é confirmada depois que a organização
+        recebe o pagamento. Atletas sem pagamento confirmado
+        não entram nas chaves.
+      </p>
     </div>
   )
 }
@@ -192,6 +260,7 @@ export default function MiniCopa() {
   const [dados, setDados] = useState(VAZIO)
   const [estado, setEstado] = useState('editando') // editando | enviando | enviado | erro
   const [protocolo, setProtocolo] = useState('')
+  const [atletaEnviado, setAtletaEnviado] = useState('')
   const [erro, setErro] = useState('')
 
   const configurado = Boolean(miniCopa.urlInscricao)
@@ -269,6 +338,7 @@ export default function MiniCopa() {
       }
 
       setProtocolo(resultado.protocolo)
+      setAtletaEnviado(dados.atletaNome)
       setEstado('enviado')
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch {
@@ -324,7 +394,13 @@ export default function MiniCopa() {
                 {protocolo}
               </p>
 
-              {miniCopa.taxa && <Taxa taxa={miniCopa.taxa} />}
+              {miniCopa.taxa && (
+                <Taxa
+                  taxa={miniCopa.taxa}
+                  protocolo={protocolo}
+                  atleta={atletaEnviado}
+                />
+              )}
 
               <div className="flex flex-col sm:flex-row gap-3 justify-center mt-8">
                 <button
@@ -394,6 +470,16 @@ export default function MiniCopa() {
                       </li>
                     ))}
                   </ul>
+
+                  {miniCopa.taxa && (
+                    <p className="mt-3">
+                      Taxa de inscrição:{' '}
+                      <strong className="text-black">
+                        {miniCopa.taxa.valor}
+                      </strong>{' '}
+                      por atleta, paga por Pix depois do envio.
+                    </p>
+                  )}
 
                   <p className="text-xs text-zinc-500 mt-3">
                     Campos com{' '}

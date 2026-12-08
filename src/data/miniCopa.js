@@ -15,16 +15,22 @@ export const miniCopa = {
   inscricoesAbertas: true,
 
   /*
-   * Taxa de inscrição. Deixe null para inscrição gratuita.
-   * Para cobrar, troque por:
-   *   {
-   *     valor: 'R$ 30,00',
-   *     chavePix: 'chave-pix-da-associacao',
-   *     qrCode: '/img/qr_pix_associacao.png',
-   *     contatoComprovante: 'WhatsApp (83) 9 0000-0000',
-   *   }
+   * Taxa de inscrição, paga por Pix depois do envio.
+   * Para inscrição gratuita, troque o bloco inteiro por: taxa: null,
+   * e mude COBRAR_TAXA para false no script da planilha.
    */
-  taxa: null,
+  taxa: {
+    valor: 'R$ 00,00', // PROVISÓRIO: trocar pelo valor definido
+    recebedor: 'Associação Jiu-Jitsu — Disciplina e Educação para a Vida',
+    qrCode: '/img/qr_pix_associacao.png',
+    chavePix: '', // opcional: aparece com botão de copiar
+
+    /*
+     * WhatsApp que recebe os comprovantes, só números com DDI e DDD.
+     * Ex.: '5583900000000'. Vazio esconde o botão.
+     */
+    whatsappComprovante: '',
+  },
 
   /*
    * Endereço do script do Google que grava as inscrições na planilha.

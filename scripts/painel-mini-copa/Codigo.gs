@@ -35,6 +35,7 @@ const ABAS = {
 }
 
 const STATUS_EQUIPE = ['Pendente', 'Aprovada', 'Recusada']
+const STATUS_PAGAMENTO = ['Pendente', 'Confirmado', 'Isento']
 
 // Títulos das colunas (iguais aos do script de inscrição) → nome interno
 const CAMPOS_EQUIPES = {
@@ -91,23 +92,33 @@ function carregarPainel() {
 
 function definirStatusEquipe(codigo, status) {
   if (STATUS_EQUIPE.indexOf(status) < 0) throw new Error('Status inválido.')
+  return atualizarCelula(ABAS.equipes, 'Código', codigo, 'Status', status)
+}
 
+function definirPagamento(protocolo, situacao) {
+  if (STATUS_PAGAMENTO.indexOf(situacao) < 0) throw new Error('Situação inválida.')
+  return atualizarCelula(ABAS.inscricoes, 'Protocolo', protocolo, 'Pagamento', situacao)
+}
+
+// Acha a linha pelo valor de uma coluna e muda outra coluna dessa linha.
+function atualizarCelula(nomeAba, colunaChave, valorChave, colunaAlvo, valor) {
   return comTrava(() => {
-    const aba = obterPlanilha().getSheetByName(ABAS.equipes)
-    if (!aba) throw new Error('A aba Equipes ainda não existe.')
+    const aba = obterPlanilha().getSheetByName(nomeAba)
+    if (!aba) throw new Error('A aba ' + nomeAba + ' ainda não existe.')
 
     const valores = aba.getDataRange().getValues()
-    const colCodigo = valores[0].indexOf('Código')
-    const colStatus = valores[0].indexOf('Status')
+    const colChave = valores[0].indexOf(colunaChave)
+    const colAlvo = valores[0].indexOf(colunaAlvo)
+    if (colChave < 0 || colAlvo < 0) throw new Error('Coluna não encontrada na aba ' + nomeAba + '.')
 
     for (let i = 1; i < valores.length; i++) {
-      if (String(valores[i][colCodigo]).trim() === codigo) {
-        aba.getRange(i + 1, colStatus + 1).setValue(status)
+      if (String(valores[i][colChave]).trim() === valorChave) {
+        aba.getRange(i + 1, colAlvo + 1).setValue(valor)
         return { ok: true }
       }
     }
 
-    throw new Error('Equipe ' + codigo + ' não encontrada.')
+    throw new Error(valorChave + ' não encontrado.')
   })
 }
 

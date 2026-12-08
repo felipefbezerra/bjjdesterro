@@ -27,6 +27,10 @@
  *   "Recusada" tira a equipe da lista.
  * - Aba "Inscrições": cada atleta vira uma linha, ligada ao código da
  *   equipe. Nome da equipe, professor e cidade vêm da aba "Equipes".
+ * - Pagamento: cada inscrição entra como "Pendente" (ou "Isento", se
+ *   COBRAR_TAXA for false). Ao receber o comprovante, marque
+ *   "Confirmado" no painel ou na própria planilha. Só atletas com
+ *   pagamento Confirmado ou Isento entram nas chaves.
  * - Aba "Chaves públicas": escrita pelo painel da organização
  *   (scripts/painel-mini-copa) ao publicar as chaves. O site lê só esta
  *   aba em /mini-copa-2027/chaves.
@@ -36,6 +40,16 @@
  * Implantar → Gerenciar implantações → editar → Nova versão
  * (assim a URL continua a mesma).
  */
+
+// Com taxa, cada inscrição entra com Pagamento "Pendente";
+// sem taxa, entra como "Isento". Deve combinar com taxa em src/data/miniCopa.js.
+const COBRAR_TAXA = true
+
+const PAGAMENTO = {
+  pendente: 'Pendente',
+  confirmado: 'Confirmado',
+  isento: 'Isento',
+}
 
 const STATUS = {
   pendente: 'Pendente',
@@ -222,7 +236,7 @@ function inscreverAtleta(dados) {
     aceitaDados: 'Sim',
     autorizaDivulgacao: 'Sim',
     autorizaImagem: dados.autorizaImagem ? 'Sim' : 'Não',
-    pagamento: '',
+    pagamento: COBRAR_TAXA ? PAGAMENTO.pendente : PAGAMENTO.isento,
   }))
 
   return { ok: true, protocolo: protocolo }
@@ -274,6 +288,11 @@ function lerEquipes() {
   })
 }
 
+const LISTAS = {
+  status: Object.values(STATUS),
+  pagamento: Object.values(PAGAMENTO),
+}
+
 function obterAba(config) {
   const planilha = SpreadsheetApp.getActiveSpreadsheet()
   let aba = planilha.getSheetByName(config.aba)
@@ -284,14 +303,15 @@ function obterAba(config) {
     aba.setFrozenRows(1)
     aba.getRange(1, 1, 1, config.colunas.length).setFontWeight('bold')
 
-    // Lista suspensa de Status na aba de equipes
-    const colunaStatus = config.colunas.findIndex(([chave]) => chave === 'status')
-    if (colunaStatus >= 0) {
+    // Listas suspensas: Status (equipes) e Pagamento (inscrições)
+    Object.keys(LISTAS).forEach((chave) => {
+      const coluna = config.colunas.findIndex(([c]) => c === chave)
+      if (coluna < 0) return
       const regra = SpreadsheetApp.newDataValidation()
-        .requireValueInList(Object.values(STATUS), true)
+        .requireValueInList(LISTAS[chave], true)
         .build()
-      aba.getRange(2, colunaStatus + 1, aba.getMaxRows() - 1, 1).setDataValidation(regra)
-    }
+      aba.getRange(2, coluna + 1, aba.getMaxRows() - 1, 1).setDataValidation(regra)
+    })
   }
 
   return aba
@@ -303,7 +323,7 @@ function gravar(aba, config, registro) {
     config.colunas.map(([chave]) => {
       const valor = registro[chave]
       if (valor instanceof Date) return valor
-      if (chave === 'status') return valor
+      if (LISTAS[chave]) return valor
       return valor === undefined || valor === null ? '' : "'" + String(valor).slice(0, 200)
     }),
   )

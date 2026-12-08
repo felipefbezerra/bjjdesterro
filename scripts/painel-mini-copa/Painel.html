@@ -147,6 +147,15 @@
   .selo.Pendente { background: #fef3c7; color: #92400e; }
   .selo.Aprovada { background: #dcfce7; color: #166534; }
   .selo.Recusada { background: #fee2e2; color: #991b1b; }
+  .selo.Confirmado { background: #dcfce7; color: #166534; }
+  .selo.Isento { background: #e0e7ff; color: #3730a3; }
+
+  select.pagamento { padding: 4px 8px; font-size: 12px; font-weight: 700; border: 0; border-radius: 999px; }
+  select.pagamento.Pendente { background: #fef3c7; color: #92400e; }
+  select.pagamento.Confirmado { background: #dcfce7; color: #166534; }
+  select.pagamento.Isento { background: #e0e7ff; color: #3730a3; }
+
+  tr.pendente td { background: #fffbeb; }
 
   .barra-acoes {
     position: sticky;
@@ -243,7 +252,7 @@ const estado = {
   divisoes: [], // [{ id, nome, protocolos: [] }]
   publicadoEm: '',
   sujo: false,
-  filtros: { busca: '', equipe: '', categoria: '', sexo: '', faixa: '' },
+  filtros: { busca: '', equipe: '', categoria: '', sexo: '', faixa: '', pagamento: '' },
 }
 
 let proximoId = 1
@@ -328,6 +337,39 @@ function chamar(funcao, ...args) {
       .withFailureHandler((erro) => reject(erro))
       [funcao](...args)
   })
+}
+
+const SITUACOES_PAGAMENTO = ['Pendente', 'Confirmado', 'Isento']
+
+function situacaoPagamento(inscricao) {
+  return inscricao.pagamento || 'Pendente'
+}
+
+// Só entra nas chaves quem pagou ou foi isentado.
+function liberado(inscricao) {
+  return situacaoPagamento(inscricao) !== 'Pendente'
+}
+
+function seletorPagamento(inscricao) {
+  const situacao = situacaoPagamento(inscricao)
+  return h('select', {
+    class: 'pagamento ' + situacao,
+    'aria-label': 'Pagamento de ' + inscricao.atletaNome,
+    onchange: (e) => {
+      const nova = e.target.value
+      e.target.disabled = true
+      chamar('definirPagamento', inscricao.protocolo, nova)
+        .then(() => {
+          inscricao.pagamento = nova
+          avisar(inscricao.atletaNome + ': pagamento ' + nova.toLowerCase())
+          desenhar()
+        })
+        .catch((erro) => {
+          avisar(erro.message || 'Não foi possível alterar.')
+          desenhar()
+        })
+    },
+  }, SITUACOES_PAGAMENTO.map((s) => h('option', { value: s, selected: s === situacao }, s)))
 }
 
 function inscricaoPorProtocolo() {
@@ -462,16 +504,15 @@ function listaDeBarras(titulo, pares) {
 function telaResumo() {
   const pendentes = estado.equipes.filter((e) => e.status === 'Pendente').length
   const aprovadas = estado.equipes.filter((e) => e.status === 'Aprovada').length
-  const pagamentos = estado.inscricoes.filter((i) => i.pagamento).length
+  const pendentesPagamento = estado.inscricoes.filter((i) => !liberado(i)).length
 
   const numeros = [
     ['Inscritos', estado.inscricoes.length],
     ['Equipes aprovadas', aprovadas],
     ['Equipes pendentes', pendentes],
+    ['Pagamentos pendentes', pendentesPagamento],
     ['Divisões no rascunho', estado.divisoes.length],
   ]
-
-  if (pagamentos) numeros.push(['Com pagamento anotado', pagamentos])
 
   return h('div', {},
     h('div', { class: 'grade numeros' },
@@ -485,6 +526,7 @@ function telaResumo() {
       listaDeBarras('Por sexo', contar(estado.inscricoes, 'atletaSexo')),
       listaDeBarras('Por faixa', contar(estado.inscricoes, 'atletaFaixa')),
       listaDeBarras('Por equipe', contar(estado.inscricoes, 'equipe')),
+      listaDeBarras('Pagamento', contar(estado.inscricoes.map((i) => ({ s: situacaoPagamento(i) })), 's')),
     ),
   )
 }
@@ -504,7 +546,8 @@ function telaInscritos() {
     (!f.equipe || i.equipe === f.equipe) &&
     (!f.categoria || i.categoria === f.categoria) &&
     (!f.sexo || i.atletaSexo === f.sexo) &&
-    (!f.faixa || i.atletaFaixa === f.faixa),
+    (!f.faixa || i.atletaFaixa === f.faixa) &&
+    (!f.pagamento || situacaoPagamento(i) === f.pagamento),
   )
 
   const unicos = (chave) => [...new Set(estado.inscricoes.map((i) => i[chave]).filter(Boolean))].sort()
@@ -531,6 +574,7 @@ function telaInscritos() {
       filtro('categoria', unicos('categoria'), 'Todas as categorias'),
       filtro('sexo', unicos('atletaSexo'), 'Ambos os sexos'),
       filtro('faixa', ORDEM_FAIXAS.filter((x) => unicos('atletaFaixa').includes(x)), 'Todas as faixas'),
+      filtro('pagamento', SITUACOES_PAGAMENTO, 'Qualquer pagamento'),
       h('span', { class: 'rotulo' }, lista.length + ' de ' + estado.inscricoes.length),
     ),
     h('div', { class: 'cartao tabela-rolagem' },
@@ -546,7 +590,7 @@ function telaInscritos() {
             h('td', {}, i.equipe, h('small', {}, i.cidade)),
             h('td', {}, i.responsavelNome + ' (' + i.responsavelParentesco + ')', h('small', {}, linkWhatsapp(i.responsavelWhatsapp))),
             h('td', {}, i.autorizaImagem),
-            h('td', {}, i.pagamento || '—'),
+            h('td', {}, seletorPagamento(i)),
           )),
         ),
       ),
@@ -612,7 +656,7 @@ function telaEquipes() {
 function gerarDivisoes() {
   const grupos = {}
 
-  estado.inscricoes.forEach((i) => {
+  estado.inscricoes.filter(liberado).forEach((i) => {
     const nome = [i.categoria, i.atletaSexo, i.atletaFaixa].join(' · ')
     grupos[nome] = grupos[nome] || { i, protocolos: [] }
     grupos[nome].protocolos.push(i)
@@ -654,6 +698,12 @@ function moverAtleta(protocolo, origem, destinoId) {
     estado.divisoes.splice(indice, 0, destino)
   }
 
+  if (destinoId === 'remover') {
+    if (origem) origem.protocolos = origem.protocolos.filter((p) => p !== protocolo)
+    marcarSujo()
+    return
+  }
+
   if (!destino) return
   if (origem) origem.protocolos = origem.protocolos.filter((p) => p !== protocolo)
   destino.protocolos.push(protocolo)
@@ -685,7 +735,9 @@ function salvar(publicar) {
 function telaChaves() {
   const mapa = inscricaoPorProtocolo()
   const distribuidos = new Set(estado.divisoes.flatMap((d) => d.protocolos))
-  const semDivisao = estado.inscricoes.filter((i) => !distribuidos.has(i.protocolo))
+  const semDivisao = estado.inscricoes.filter((i) => liberado(i) && !distribuidos.has(i.protocolo))
+  const foraPorPagamento = estado.inscricoes.filter((i) => !liberado(i) && !distribuidos.has(i.protocolo))
+  const pendentesNasDivisoes = estado.inscricoes.filter((i) => !liberado(i) && distribuidos.has(i.protocolo))
   const nomes = estado.divisoes.map((d) => d.nome.trim())
   const repetidos = nomes.filter((n, i) => nomes.indexOf(n) !== i)
 
@@ -694,11 +746,12 @@ function telaChaves() {
       h('option', { value: '' }, origem ? 'Mover para…' : 'Colocar em…'),
       estado.divisoes.filter((d) => d !== origem).map((d) => h('option', { value: String(d.id) }, d.nome)),
       h('option', { value: 'nova' }, '+ Nova divisão'),
+      origem ? h('option', { value: 'remover' }, '✕ Tirar da divisão') : null,
     )
 
-  const linhaAtleta = (i, ordem, origem) => h('tr', {},
+  const linhaAtleta = (i, ordem, origem) => h('tr', { class: liberado(i) ? '' : 'pendente' },
     h('td', {}, ordem || ''),
-    h('td', {}, h('strong', {}, i.atletaNome), h('small', {}, i.protocolo)),
+    h('td', {}, h('strong', {}, i.atletaNome), h('small', {}, i.protocolo), liberado(i) ? null : h('span', { class: 'selo Pendente' }, 'Pagamento pendente')),
     h('td', {}, i.equipe),
     h('td', {}, i.atletaIdade + ' anos'),
     h('td', {}, i.atletaFaixa),
@@ -750,7 +803,7 @@ function telaChaves() {
       h('button', { class: 'botao', onclick: () => salvar(false), disabled: !estado.sujo }, 'Salvar rascunho'),
       h('button', {
         class: 'botao principal',
-        disabled: !estado.divisoes.length || repetidos.length > 0,
+        disabled: !estado.divisoes.length || repetidos.length > 0 || pendentesNasDivisoes.length > 0,
         onclick: (e) => confirmar(e.target, 'Confirmar publicação?', () => salvar(true)),
       }, 'Publicar no site'),
       estado.publicadoEm ? h('button', {
@@ -774,6 +827,17 @@ function telaChaves() {
       'Depois de mudar algo, publique de novo para atualizar o site.',
     ),
 
+    pendentesNasDivisoes.length ? h('p', { class: 'aviso vermelho' },
+      pendentesNasDivisoes.length + ' atleta(s) nas divisões estão com pagamento pendente: ' +
+      pendentesNasDivisoes.map((i) => i.atletaNome).join(', ') +
+      '. Confirme o pagamento na aba Inscritos ou tire da divisão para poder publicar.',
+    ) : null,
+
+    foraPorPagamento.length ? h('p', { class: 'aviso amarelo' },
+      foraPorPagamento.length + ' inscrito(s) fora das chaves por pagamento pendente. ' +
+      'Quando o pagamento for confirmado na aba Inscritos, eles aparecem em "Sem divisão".',
+    ) : null,
+
     repetidos.length ? h('p', { class: 'aviso vermelho' }, 'Há divisões com o mesmo nome: ' + [...new Set(repetidos)].join(', ')) : null,
 
     semDivisao.length && estado.divisoes.length ? h('div', { class: 'cartao divisao' },
@@ -784,7 +848,7 @@ function telaChaves() {
 
     !estado.divisoes.length ? h('div', { class: 'cartao divisao' },
       h('p', {}, estado.inscricoes.length
-        ? 'Clique em "Gerar divisões pelas inscrições" para agrupar os atletas por categoria, sexo e faixa (ordenados pelo peso).'
+        ? 'Clique em "Gerar divisões pelas inscrições" para agrupar os atletas com pagamento confirmado (ou isentos) por categoria, sexo e faixa, ordenados pelo peso.'
         : 'Ainda não há inscrições.'),
     ) : null,
 
